@@ -421,7 +421,9 @@
 
 <script>
     // ============ CONFIG ============
-    const API_BASE = '/api/orders';
+    const SUPABASE_URL = 'https://gzkjzjbogvrhyrhahdui.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_z-4-AU-QOOf7E_yZf-O4Qg_CMkx9EsD';
+    const API_BASE = `${SUPABASE_URL}/rest/v1/orders`;
     const REFRESH_INTERVAL = 5000;
 
     // ============ STATE ============
@@ -434,12 +436,17 @@
     // ============ API ============
     async function fetchOrders() {
         try {
-            const res = await fetch(API_BASE);
+            const res = await fetch(`${API_BASE}?order=created_at.desc`, {
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`,
+                },
+            });
             if (res.ok) {
                 orders = await res.json();
                 return true;
             }
-        } catch (_) { /* fallback to localStorage */ }
+        } catch (_) { /* Supabase 不可用，回退 localStorage */ }
         // Fallback
         orders = JSON.parse(localStorage.getItem('fitmeal_orders') || '[]');
         return false;
@@ -447,15 +454,22 @@
 
     async function updateOrderStatus(orderId, status) {
         try {
-            const res = await fetch(`${API_BASE}/${orderId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+            const res = await fetch(`${API_BASE}?id=eq.${orderId}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`,
+                    'Prefer': 'return=representation',
+                },
                 body: JSON.stringify({ status }),
             });
             if (res.ok) {
                 const updated = await res.json();
-                const idx = orders.findIndex(o => o.id === orderId);
-                if (idx !== -1) orders[idx] = updated.order;
+                if (updated && updated[0]) {
+                    const idx = orders.findIndex(o => o.id === orderId);
+                    if (idx !== -1) orders[idx] = updated[0];
+                }
                 return true;
             }
         } catch (_) { /* fallback: update localStorage */ }

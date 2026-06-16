@@ -1779,24 +1779,42 @@
             note: note,
         };
 
-        // Try API first, fallback to localStorage
+        // 生成订单ID
+        const orderId = 'ORD' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+        // Supabase 配置
+        const SUPABASE_URL = 'https://gzkjzjbogvrhyrhahdui.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_z-4-AU-QOOf7E_yZf-O4Qg_CMkx9EsD';
+
         const submitOrder = async () => {
             let saved = false;
             try {
-                const res = await fetch('/api/orders', {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(orderData),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Prefer': 'return=representation',
+                    },
+                    body: JSON.stringify({
+                        id: orderId,
+                        customer: orderData.customer,
+                        items: orderData.items,
+                        total: orderData.total,
+                        note: orderData.note,
+                        status: 'pending',
+                    }),
                 });
                 if (res.ok) saved = true;
-            } catch (_) { /* server not available */ }
+            } catch (_) { /* Supabase 不可用 */ }
 
             if (!saved) {
                 // Fallback: localStorage
                 const orders = JSON.parse(localStorage.getItem('fitmeal_orders') || '[]');
                 orders.unshift({
                     ...orderData,
-                    id: 'ORD' + Date.now().toString(36).toUpperCase(),
+                    id: orderId,
                     createdAt: new Date().toISOString(),
                     status: 'pending',
                 });
