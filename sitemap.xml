@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://qibafebao.vercel.app/</loc>
+    <lastmod>2026-06-16</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&amp;h=630&amp;fit=crop</image:loc>
+      <image:title>七八分饱 — 校园健身餐配送</image:title>
+      <image:caption>高蛋白鸡胸肉健身餐</image:caption>
+    </image:image>
+  </url>
+</urlset>

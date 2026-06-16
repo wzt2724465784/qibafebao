@@ -1,0 +1,11 @@
+{
+  "name": "qibafebao",
+  "version": "1.0.0",
+  "description": "七八分饱 — 校园健身餐配送",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@vercel/kv": "^1.0.0"
+  }
+}
